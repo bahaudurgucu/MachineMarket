@@ -1,0 +1,6 @@
+@MachineMarket.API_HostAddress = http://localhost:5180
+
+GET {{MachineMarket.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
