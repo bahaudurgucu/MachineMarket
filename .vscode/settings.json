@@ -1,0 +1,27 @@
+{
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true,
+        "[!M]*/**": true,
+        "M[!a]*/**": true,
+        "Ma[!c]*/**": true,
+        "Mac[!h]*/**": true,
+        "Mach[!i]*/**": true,
+        "Machi[!n]*/**": true,
+        "Machin[!e]*/**": true,
+        "Machine[!M]*/**": true,
+        "MachineM[!a]*/**": true,
+        "MachineMa[!r]*/**": true,
+        "MachineMar[!k]*/**": true,
+        "MachineMark[!e]*/**": true,
+        "MachineMarke[!t]*/**": true,
+        "MachineMarket[!.]*/**": true,
+        "MachineMarket.[!A]*/**": true,
+        "MachineMarket.A[!P]*/**": true,
+        "MachineMarket.AP[!I]*/**": true
+    }
+}
