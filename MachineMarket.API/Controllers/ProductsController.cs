@@ -3,6 +3,7 @@ using MachineMarket.API.DTOs;
 using MachineMarket.API.Models.Enums;
 using MachineMarket.API.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace MachineMarket.API.Controllers;
 
@@ -40,6 +41,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<ActionResult<ProductResponseDto>> Create(ProductRequestDto dto)
     {
         var product = await _productService.CreateAsync(dto);
@@ -50,6 +52,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Update(int id, ProductRequestDto dto)
     {
         var updated = await _productService.UpdateAsync(id, dto);
@@ -60,6 +63,7 @@ public class ProductsController : ControllerBase
     }
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
         var deleted = await _productService.DeleteAsync(id);

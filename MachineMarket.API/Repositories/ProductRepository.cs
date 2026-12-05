@@ -44,4 +44,9 @@ public class ProductRepository : Repository<Product> , IProductRepository
             .Include(p => p.Category)
             .FirstOrDefaultAsync(p => p.Id == id);
     }
+    
+    public async Task<bool> AnyByCategoryAsync(int categoryId)
+    {
+        return await _context.Products.AnyAsync(p => p.CategoryId == categoryId);
+    }
 }
