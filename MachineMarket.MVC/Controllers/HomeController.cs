@@ -64,7 +64,6 @@ public class HomeController : Controller
         {
             "price_asc" => products.OrderBy(p => p.Price).ToList(),
             "price_desc" => products.OrderByDescending(p => p.Price).ToList(),
-            "name" => products.OrderBy(p => p.Name).ToList(),
             _ => products
         };
     }

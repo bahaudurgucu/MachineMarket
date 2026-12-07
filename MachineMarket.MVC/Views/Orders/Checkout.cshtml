@@ -1,0 +1,97 @@
+@model CheckoutViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Siparişi Tamamla";
+    var tr = new CultureInfo("tr-TR");
+}
+
+<h1 class="page-title mb-3">Siparişi Tamamla</h1>
+
+<form asp-action="Checkout" method="post">
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="row g-3">
+
+        <div class="col-lg-8">
+
+            <div class="card form-card p-4 mb-3">
+                <h5 class="mb-3">Teslimat Bilgileri</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label"></label>
+                        <input asp-for="FullName" class="form-control" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Phone" class="form-label"></label>
+                        <input asp-for="Phone" class="form-control" placeholder="05XXXXXXXXX" />
+                        <span asp-validation-for="Phone" class="text-danger"></span>
+                    </div>
+                    <div class="col-12">
+                        <label asp-for="Note" class="form-label"></label>
+                        <textarea asp-for="Note" class="form-control" rows="2"></textarea>
+                        <span asp-validation-for="Note" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card form-card p-4">
+                <h5 class="mb-1">Ödeme Bilgileri</h5>
+                <div class="small text-muted mb-3">
+                    <i class="bi bi-info-circle"></i>
+                    Bu bir demo uygulamadır. Kart bilgileri kaydedilmez ve hiçbir yere gönderilmez.
+                </div>
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label asp-for="CardHolder" class="form-label"></label>
+                        <input asp-for="CardHolder" class="form-control" autocomplete="cc-name" />
+                        <span asp-validation-for="CardHolder" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CardNumber" class="form-label"></label>
+                        <input asp-for="CardNumber" class="form-control" placeholder="0000 0000 0000 0000"
+                               autocomplete="cc-number" />
+                        <span asp-validation-for="CardNumber" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Expiry" class="form-label"></label>
+                        <input asp-for="Expiry" class="form-control" placeholder="AA/YY" autocomplete="cc-exp" />
+                        <span asp-validation-for="Expiry" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-3">
+                        <label asp-for="Cvv" class="form-label"></label>
+                        <input asp-for="Cvv" class="form-control" autocomplete="cc-csc" />
+                        <span asp-validation-for="Cvv" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card summary-card p-3">
+                <div class="filter-title mb-3">Sipariş Özeti</div>
+
+                @foreach (var item in Model.Cart.Items)
+                {
+                    <div class="d-flex justify-content-between small mb-2">
+                        <span>@item.Quantity × @item.ProductName</span>
+                        <span>@item.LineTotal.ToString("C0", tr)</span>
+                    </div>
+                }
+
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>Toplam</span>
+                    <span>@Model.Cart.TotalAmount.ToString("C0", tr)</span>
+                </div>
+
+                <button type="submit" class="btn btn-accent w-100 mt-3">Siparişi Onayla</button>
+                <a asp-controller="Cart" asp-action="Index" class="btn btn-link w-100 mt-1 text-muted">Sepete dön</a>
+            </div>
+        </div>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

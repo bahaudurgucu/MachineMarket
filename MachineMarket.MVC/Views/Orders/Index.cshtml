@@ -1,0 +1,27 @@
+@model List<OrderDto>
+@{
+    ViewData["Title"] = "Siparişlerim";
+}
+
+<div class="narrow-wrap">
+    <h1 class="page-title mb-3">Siparişlerim</h1>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="text-center text-muted py-5">
+            <i class="bi bi-box-seam fs-1"></i>
+            <p class="mt-2">Henüz siparişin yok.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-accent">Makinelere göz at</a>
+        </div>
+    }
+
+    @foreach (var order in Model)
+    {
+        <partial name="_OrderCard" model="order" />
+    }
+</div>

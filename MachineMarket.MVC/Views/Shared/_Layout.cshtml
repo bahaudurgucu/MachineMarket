@@ -32,15 +32,30 @@
                             @if (User.Identity?.IsAuthenticated == true)
                             {
                                 <li class="nav-item">
-                                    @await Component.InvokeAsync("CartCount")
+                                    <a class="nav-link text-dark" asp-controller="Cart" asp-action="Index">
+                                        <i class="bi bi-cart3"></i> Sepetim
+                                    </a>
                                 </li>
-                                <li class="nav-item">
-                                    <span class="nav-link text-dark">@User.Identity.Name</span>
-                                </li>
-                                <li class="nav-item">
-                                    <form asp-controller="Account" asp-action="Logout" method="post">
-                                        <button type="submit" class="btn btn-link nav-link text-dark">Çıkış</button>
-                                    </form>
+                                <li class="nav-item dropdown user-menu">
+                                    <a class="nav-link text-dark dropdown-toggle" href="#" role="button"
+                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                        @User.Identity.Name
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li>
+                                            <a class="dropdown-item" asp-controller="Orders" asp-action="Index">
+                                                Siparişlerim
+                                            </a>
+                                        </li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                        <li>
+                                            <form asp-controller="Account" asp-action="Logout" method="post">
+                                                <button type="submit" class="dropdown-item">
+                                                    Çıkış
+                                                </button>
+                                            </form>
+                                        </li>
+                                    </ul>
                                 </li>
                             }
                             else
