@@ -35,16 +35,47 @@ public class ApiClient
     public Task<ApiResult<T>> DeleteAsync<T>(string url)
         => SendAsync<T>(HttpMethod.Delete, url);
 
-    private async Task<ApiResult<T>> SendAsync<T>(HttpMethod method, string url, object? body = null)
+
+
+    public async Task<ApiResult<string>> UploadProductImageAsync(IFormFile file)
+    {
+        using var content = new MultipartFormDataContent();
+        using var stream = file.OpenReadStream();
+
+        var fileContent = new StreamContent(stream);
+        fileContent.Headers.ContentType = new MediaTypeHeaderValue(file.ContentType);
+
+        content.Add(fileContent, "file", file.FileName);
+
+        var request = new HttpRequestMessage(HttpMethod.Post, "api/uploads/product-image")
+        {
+            Content = content
+        };
+
+        var result = await SendRequestAsync<UploadResponse>(request);
+
+        return result.Success
+            ? ApiResult<string>.Ok(result.Data?.Url)
+            : ApiResult<string>.Fail(result.Error ?? "Resim yüklenemedi.");
+    }
+
+    private record UploadResponse(string Url);
+
+    private Task<ApiResult<T>> SendAsync<T>(HttpMethod method, string url, object? body = null)
     {
         var request = new HttpRequestMessage(method, url);
 
+        if (body != null)
+            request.Content = JsonContent.Create(body, options: JsonOptions);
+
+        return SendRequestAsync<T>(request);
+    }
+
+    private async Task<ApiResult<T>> SendRequestAsync<T>(HttpRequestMessage request)
+    {
         var token = _accessor.HttpContext?.User.FindFirst("access_token")?.Value;
         if (token != null)
             request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-
-        if (body != null)
-            request.Content = JsonContent.Create(body, options: JsonOptions);
 
         HttpResponseMessage response;
         try

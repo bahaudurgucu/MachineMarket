@@ -40,6 +40,14 @@ public class ProductsController : AdminBaseController
             return View(model);
         }
 
+        var uploadError = await UploadImageIfAnyAsync(model);
+        if (uploadError != null)
+        {
+            ModelState.AddModelError(nameof(model.ImageFile), uploadError);
+            await LoadCategoriesAsync(model);
+            return View(model);
+        }
+
         var result = await _api.PostAsync<object>("api/products", ToRequest(model));
         if (!result.Success)
         {
@@ -85,6 +93,14 @@ public class ProductsController : AdminBaseController
             return View(model);
         }
 
+        var uploadError = await UploadImageIfAnyAsync(model);
+        if (uploadError != null)
+        {
+            ModelState.AddModelError(nameof(model.ImageFile), uploadError);
+            await LoadCategoriesAsync(model);
+            return View(model);
+        }
+
         var result = await _api.PutAsync<object>($"api/products/{model.Id}", ToRequest(model));
         if (!result.Success)
         {
@@ -114,6 +130,19 @@ public class ProductsController : AdminBaseController
     {
         var result = await _api.GetAsync<List<CategoryDto>>("api/categories");
         model.Categories = result.Data ?? new List<CategoryDto>();
+    }
+
+    private async Task<string?> UploadImageIfAnyAsync(ProductFormViewModel model)
+    {
+        if (model.ImageFile == null || model.ImageFile.Length == 0)
+            return null;
+
+        var result = await _api.UploadProductImageAsync(model.ImageFile);
+        if (!result.Success)
+            return result.Error ?? "Resim yüklenemedi.";
+
+        model.ImageUrl = result.Data;
+        return null;
     }
 
     private static object ToRequest(ProductFormViewModel m) => new

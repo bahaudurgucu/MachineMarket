@@ -33,6 +33,9 @@ public class ProductFormViewModel
     [Display(Name = "Resim Adresi (isteğe bağlı)")]
     public string? ImageUrl { get; set; }
 
+    [Display(Name = "Resim Yükle")]
+    public IFormFile? ImageFile { get; set; }
+
     [MaxLength(2000, ErrorMessage = "Açıklama en fazla 2000 karakter olabilir.")]
     [Display(Name = "Açıklama")]
     public string? Description { get; set; }
