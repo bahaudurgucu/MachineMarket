@@ -48,9 +48,9 @@ public class OrdersController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> UpdateStatus(int id, UpdateOrderStatusDto dto)
     {
-        var updated = await _orderService.UpdateStatusAsync(id, dto.Status);
-        if (!updated)
-            return NotFound();
+        var error = await _orderService.UpdateStatusAsync(id, dto.Status);
+        if (error != null)
+            return BadRequest(error);
 
         return NoContent();
     }

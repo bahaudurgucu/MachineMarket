@@ -76,15 +76,24 @@ public class OrderService : IOrderService
         return orders.Select(MapToDto).ToList();
     }
 
-    public async Task<bool> UpdateStatusAsync(int orderId, OrderStatus status)
+    public async Task<string?> UpdateStatusAsync(int orderId, OrderStatus status)
     {
-        var order = await _orderRepository.GetByIdAsync(orderId);
+        var order = await _orderRepository.GetByIdWithDetailsAsync(orderId);
         if (order == null)
-            return false;
+            return "Sipariş bulunamadı.";
+
+        if (order.Status == OrderStatus.Cancelled)
+            return "İptal edilmiş siparişin durumu değiştirilemez.";
+
+        if (status == OrderStatus.Cancelled)
+        {
+            foreach (var item in order.OrderItems)
+                item.Product!.StockQuantity += item.Quantity;
+        }
 
         order.Status = status;
         await _orderRepository.SaveChangesAsync();
-        return true;
+        return null;
     }
 
     private static OrderResponseDto MapToDto(Order order)
