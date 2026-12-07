@@ -11,4 +11,7 @@ public class OrderResponseDto
     public OrderStatus Status { get; set; }
     public decimal TotalAmount { get; set; }
     public List<OrderItemResponseDto> Items { get; set; } = new();
+    public string? ContactName { get; set; }
+    public string? ContactPhone { get; set; }
+    public string? Note { get; set; }
 }

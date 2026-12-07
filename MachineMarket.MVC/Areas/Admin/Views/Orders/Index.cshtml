@@ -19,6 +19,7 @@
                 <tr>
                     <th>No</th>
                     <th>Müşteri</th>
+                    <th>Sipariş Notu</th>
                     <th>Tarih</th>
                     <th>Ürünler</th>
                     <th>Toplam</th>
@@ -30,7 +31,11 @@
                 {
                     <tr>
                         <td class="fw-semibold">#@o.Id</td>
-                        <td>@o.CustomerName</td>
+                        <td>
+                            <div>@o.CustomerName</div>
+                            <div class="small text-muted">@o.ContactPhone</div>
+                        </td>
+                        <td class="small text-muted admin-note">@(string.IsNullOrWhiteSpace(o.Note) ? "-" : o.Note)</td>
                         <td class="text-muted text-nowrap">@o.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr)</td>
                         <td class="small">
                             @foreach (var item in o.Items)

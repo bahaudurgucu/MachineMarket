@@ -479,3 +479,7 @@ body {
 .status-select {
   min-width: 150px;
 }
+
+.admin-note {
+  max-width: 220px;
+}

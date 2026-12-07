@@ -25,6 +25,11 @@
             </div>
         }
     </div>
+    
+    @if (!string.IsNullOrWhiteSpace(Model.Note))
+    {
+        <div class="order-body small text-muted border-top">Not: @Model.Note</div>
+    }
 
     <div class="order-foot d-flex justify-content-between fw-bold">
         <span>Toplam</span>

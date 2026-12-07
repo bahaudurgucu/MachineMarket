@@ -12,4 +12,7 @@ public class Order
     public OrderStatus Status { get; set; }
     public decimal TotalAmount { get; set; }
     public ICollection<OrderItem> OrderItems { get; set; } = new List<OrderItem>();
+    public string? ContactName { get; set; }
+    public string? ContactPhone { get; set; }
+    public string? Note { get; set; }
 }

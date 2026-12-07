@@ -53,7 +53,12 @@ public class OrdersController : Controller
         if (!ModelState.IsValid)
             return View(model);
 
-        var result = await _api.PostAsync<OrderCreatedDto>("api/orders");
+        var result = await _api.PostAsync<OrderCreatedDto>("api/orders", new
+        {
+            ContactName = model.FullName,
+            ContactPhone = model.Phone,
+            model.Note
+        });
         if (!result.Success || result.Data?.Order == null)
         {
             ModelState.AddModelError(string.Empty, result.Error ?? "Sipariş oluşturulamadı.");

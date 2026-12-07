@@ -22,9 +22,9 @@ public class OrdersController : ControllerBase
     private string UserId => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
     [HttpPost]
-    public async Task<IActionResult> Create()
+    public async Task<IActionResult> Create(CreateOrderRequestDto dto)
     {
-        var (order, error) = await _orderService.CreateOrderAsync(UserId);
+        var (order, error) = await _orderService.CreateOrderAsync(UserId, dto);
         if (error != null)
             return BadRequest(error);
 

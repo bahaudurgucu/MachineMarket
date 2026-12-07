@@ -22,7 +22,7 @@ public class OrderService : IOrderService
         _cartItemRepository = cartItemRepository;
     }
 
-    public async Task<(OrderResponseDto? Order, string? Error)> CreateOrderAsync(string userId)
+    public async Task<(OrderResponseDto? Order, string? Error)> CreateOrderAsync(string userId, CreateOrderRequestDto dto)
     {
         var cart = await _cartRepository.GetByUserIdAsync(userId);
         if (cart == null || !cart.CartItems.Any())
@@ -37,7 +37,10 @@ public class OrderService : IOrderService
         var order = new Order
         {
             UserId = userId,
-            Status = OrderStatus.Pending
+            Status = OrderStatus.Pending,
+            ContactName = dto.ContactName,
+            ContactPhone = dto.ContactPhone,
+            Note = dto.Note
         };
 
         foreach (var item in cart.CartItems)
@@ -105,6 +108,9 @@ public class OrderService : IOrderService
             OrderDate = order.OrderDate,
             Status = order.Status,
             TotalAmount = order.TotalAmount,
+            ContactName = order.ContactName,
+            ContactPhone = order.ContactPhone,
+            Note = order.Note,
             Items = order.OrderItems.Select(oi => new OrderItemResponseDto
             {
                 ProductId = oi.ProductId,

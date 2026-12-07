@@ -10,6 +10,9 @@ public class OrderDto
     public string Status { get; set; } = null!;
     public decimal TotalAmount { get; set; }
     public List<OrderItemDto> Items { get; set; } = new();
+    public string? ContactName { get; set; }
+    public string? ContactPhone { get; set; }
+    public string? Note { get; set; }
 
     public string StatusText => Status switch
     {
