@@ -66,6 +66,9 @@ public class ProductsController : ControllerBase
     [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Delete(int id)
     {
+        if (await _productService.HasOrdersAsync(id))
+            return BadRequest("Bu ürün siparişlerde geçtiği için silinemez.");
+            
         var deleted = await _productService.DeleteAsync(id);
         if (!deleted)
             return NotFound();

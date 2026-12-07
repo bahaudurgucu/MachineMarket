@@ -103,4 +103,8 @@ public class ProductService : IProductService
             CategoryName = product.Category?.Name
         };
     }
+    public async Task<bool> HasOrdersAsync(int id)
+    {
+        return await _productRepository.HasOrdersAsync(id);
+    }
 }

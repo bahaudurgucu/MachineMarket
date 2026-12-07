@@ -49,4 +49,8 @@ public class ProductRepository : Repository<Product> , IProductRepository
     {
         return await _context.Products.AnyAsync(p => p.CategoryId == categoryId);
     }
+    public async Task<bool> HasOrdersAsync(int productId)
+    {
+        return await _context.OrderItems.AnyAsync(oi => oi.ProductId == productId);
+    }
 }

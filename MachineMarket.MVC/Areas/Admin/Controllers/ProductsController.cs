@@ -1,0 +1,129 @@
+using MachineMarket.MVC.Models;
+using MachineMarket.MVC.Services;
+using Microsoft.AspNetCore.Mvc;
+
+namespace MachineMarket.MVC.Areas.Admin.Controllers;
+
+public class ProductsController : AdminBaseController
+{
+    private readonly ApiClient _api;
+
+    public ProductsController(ApiClient api)
+    {
+        _api = api;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var result = await _api.GetAsync<List<ProductDto>>("api/products");
+        if (!result.Success)
+            TempData["Error"] = result.Error;
+
+        return View(result.Data ?? new List<ProductDto>());
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Create()
+    {
+        var model = new ProductFormViewModel { StockQuantity = 1 };
+        await LoadCategoriesAsync(model);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create(ProductFormViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            await LoadCategoriesAsync(model);
+            return View(model);
+        }
+
+        var result = await _api.PostAsync<object>("api/products", ToRequest(model));
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Error ?? "Ürün eklenemedi.");
+            await LoadCategoriesAsync(model);
+            return View(model);
+        }
+
+        TempData["Success"] = "Ürün eklendi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(int id)
+    {
+        var result = await _api.GetAsync<ProductDto>($"api/products/{id}");
+        if (!result.Success || result.Data == null)
+            return NotFound();
+
+        var p = result.Data;
+        var model = new ProductFormViewModel
+        {
+            Id = p.Id,
+            Name = p.Name,
+            CategoryId = p.CategoryId,
+            Condition = p.Condition,
+            Price = (int)Math.Round(p.Price),
+            StockQuantity = p.StockQuantity,
+            ImageUrl = p.ImageUrl,
+            Description = p.Description
+        };
+        await LoadCategoriesAsync(model);
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(ProductFormViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            await LoadCategoriesAsync(model);
+            return View(model);
+        }
+
+        var result = await _api.PutAsync<object>($"api/products/{model.Id}", ToRequest(model));
+        if (!result.Success)
+        {
+            ModelState.AddModelError(string.Empty, result.Error ?? "Ürün güncellenemedi.");
+            await LoadCategoriesAsync(model);
+            return View(model);
+        }
+
+        TempData["Success"] = "Ürün güncellendi.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var result = await _api.DeleteAsync<object>($"api/products/{id}");
+        if (result.Success)
+            TempData["Success"] = "Ürün silindi.";
+        else
+            TempData["Error"] = result.Error;
+
+        return RedirectToAction(nameof(Index));
+    }
+
+    private async Task LoadCategoriesAsync(ProductFormViewModel model)
+    {
+        var result = await _api.GetAsync<List<CategoryDto>>("api/categories");
+        model.Categories = result.Data ?? new List<CategoryDto>();
+    }
+
+    private static object ToRequest(ProductFormViewModel m) => new
+    {
+        m.Name,
+        m.Description,
+        m.Price,
+        m.StockQuantity,
+        m.Condition,
+        ImageUrl = string.IsNullOrWhiteSpace(m.ImageUrl) ? null : m.ImageUrl.Trim(),
+        m.CategoryId
+    };
+}

@@ -10,4 +10,5 @@ public interface IProductRepository : IRepository<Product>
 
     Task<Product?> GetByIdWithCategoryAsync(int id);
     Task<bool> AnyByCategoryAsync(int categoryId);
+    Task<bool> HasOrdersAsync(int productId);
 }
