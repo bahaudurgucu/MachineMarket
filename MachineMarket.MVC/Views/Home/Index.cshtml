@@ -5,33 +5,13 @@
     var tr = new CultureInfo("tr-TR");
 }
 
-@functions {
-    string ConditionText(string c) => c switch
-    {
-        "Bad" => "Kötü",
-        "Good" => "İyi",
-        "VeryGood" => "Çok İyi",
-        _ => c
-    };
-
-    string ConditionClass(string c) => c switch
-    {
-        "Bad" => "bg-danger",
-        "Good" => "bg-warning text-dark",
-        "VeryGood" => "bg-success",
-        _ => "bg-secondary"
-    };
-}
-
 <form method="get" asp-action="Index">
 
-    <!-- Başlık -->
     <div class="mb-3">
         <h1 class="page-title">Makine İlanları</h1>
         <div class="text-muted small">İkinci el sanayi makinelerini keşfet, durumuna ve fiyatına göre filtrele.</div>
     </div>
 
-    <!-- Sonuç sayısı + arama + sıralama -->
     <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
         <div class="small text-muted flex-grow-1">@Model.Products.Count ilan bulundu</div>
 
@@ -52,7 +32,6 @@
 
     <div class="row g-3">
 
-        <!-- Sol: filtreler -->
         <aside class="col-lg-3 col-xl-2">
             <div class="card filter-card p-3">
 
@@ -112,7 +91,6 @@
             </div>
         </aside>
 
-        <!-- Sağ: ilanlar -->
         <section class="col-lg-9 col-xl-10">
 
             @if (Model.Error != null)
@@ -143,7 +121,7 @@
                                 {
                                     <i class="bi bi-gear-wide-connected"></i>
                                 }
-                                <span class="badge condition-badge @ConditionClass(p.Condition)">@ConditionText(p.Condition)</span>
+                                <span class="badge condition-badge @p.ConditionClass">@p.ConditionText</span>
                             </div>
                             <div class="card-body p-3 d-flex flex-column">
                                 <div><span class="cat-tag">@p.CategoryName</span></div>
@@ -158,7 +136,7 @@
                                         <div class="small text-muted">Stok: @p.StockQuantity</div>
                                     </div>
                                     <a asp-controller="Products" asp-action="Details" asp-route-id="@p.Id"
-                                       class="btn btn-outline-dark btn-sm w-100">İncele</a>
+                                       class="btn btn-outline-dark btn-sm w-100">Detay</a>
                                 </div>
                             </div>
                         </div>

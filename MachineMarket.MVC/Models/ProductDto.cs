@@ -13,4 +13,21 @@ public class ProductDto
     public string? ImageUrl { get; set; }
     public int CategoryId { get; set; }
     public string? CategoryName { get; set; }
+
+    // Ekranda gösterilecek durum yazısı ve rengi
+    public string ConditionText => Condition switch
+    {
+        "Bad" => "Kötü",
+        "Good" => "İyi",
+        "VeryGood" => "Çok İyi",
+        _ => Condition
+    };
+
+    public string ConditionClass => Condition switch
+    {
+        "Bad" => "bg-danger",
+        "Good" => "bg-warning text-dark",
+        "VeryGood" => "bg-success",
+        _ => "bg-secondary"
+    };
 }

@@ -1,0 +1,92 @@
+@model CartDto
+@using System.Globalization
+@{
+    ViewData["Title"] = "Sepetim";
+    var tr = new CultureInfo("tr-TR");
+}
+
+<h1 class="page-title mb-3">Sepetim</h1>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+@if (!Model.Items.Any())
+{
+    <div class="text-center text-muted py-5">
+        <i class="bi bi-cart-x fs-1"></i>
+        <p class="mt-2">Sepetin boş.</p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-accent">Makinelere göz at</a>
+    </div>
+}
+else
+{
+    <div class="row g-3">
+
+        <div class="col-lg-8">
+            <div class="card cart-card">
+                @foreach (var item in Model.Items)
+                {
+                    <div class="cart-row">
+                        <div class="cart-thumb">
+                            @if (!string.IsNullOrEmpty(item.ImageUrl))
+                            {
+                                <img src="@item.ImageUrl" alt="@item.ProductName" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-gear-wide-connected"></i>
+                            }
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                               class="cart-name">@item.ProductName</a>
+                            <div class="small text-muted">Birim fiyat: @item.UnitPrice.ToString("C0", tr)</div>
+                        </div>
+
+                        <form asp-action="Update" method="post">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="1000"
+                                   class="form-control form-control-sm qty-input" onchange="this.form.submit()" />
+                        </form>
+
+                        <div class="cart-line-total">@item.LineTotal.ToString("C0", tr)</div>
+
+                        <form asp-action="Remove" method="post">
+                            <input type="hidden" name="productId" value="@item.ProductId" />
+                            <button type="submit" class="btn btn-sm btn-outline-danger" title="Sepetten çıkar">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card summary-card p-3">
+                <div class="filter-title mb-3">Sipariş Özeti</div>
+
+                <div class="d-flex justify-content-between">
+                    <span>Ürün adedi</span>
+                    <span>@Model.Items.Sum(i => i.Quantity)</span>
+                </div>
+                <hr />
+                <div class="d-flex justify-content-between fw-bold fs-5">
+                    <span>Toplam</span>
+                    <span>@Model.TotalAmount.ToString("C0", tr)</span>
+                </div>
+
+                <a asp-controller="Orders" asp-action="Checkout" class="btn btn-accent w-100 mt-3">Siparişi Tamamla</a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-link w-100 mt-1 text-muted">Alışverişe devam
+                    et</a>
+                </div>
+            </div>
+        </div>
+    }
