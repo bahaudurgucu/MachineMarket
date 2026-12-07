@@ -483,3 +483,28 @@ body {
 .admin-note {
   max-width: 220px;
 }
+
+.stat-card {
+  padding: 1.1rem 1.25rem;
+}
+
+.stat-label {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.stat-value {
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: var(--mm-navy);
+  line-height: 1.2;
+  margin-top: .25rem;
+}
+
+.stat-sub {
+  font-size: .8rem;
+  color: #94a3b8;
+}

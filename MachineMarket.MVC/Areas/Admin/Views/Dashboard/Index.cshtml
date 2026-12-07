@@ -1,8 +1,118 @@
+@model DashboardViewModel
+@using System.Globalization
 @{
-    ViewData["Title"] = "Özet";
+    ViewData["Title"] = "Ana Sayfa";
+    var tr = new CultureInfo("tr-TR");
 }
 
-<div class="card admin-card p-4">
-    <h5 class="mb-1">Yönetim paneline hoş geldiniz</h5>
-    <div class="text-muted">Soldaki menüden kategori, ürün ve siparişleri yönetebilirsiniz.</div>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-xl-3">
+        <div class="card admin-card stat-card">
+            <div class="stat-label">Toplam Ciro</div>
+            <div class="stat-value">@Model.Revenue.ToString("C0", tr)</div>
+            <div class="stat-sub">İptal edilenler hariç</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card admin-card stat-card">
+            <div class="stat-label">Siparişler</div>
+            <div class="stat-value">@Model.OrderCount</div>
+            <div class="stat-sub">@Model.PendingOrderCount beklemede</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card admin-card stat-card">
+            <div class="stat-label">Ürünler</div>
+            <div class="stat-value">@Model.ProductCount</div>
+            <div class="stat-sub">@Model.OutOfStockCount stokta yok</div>
+        </div>
+    </div>
+    <div class="col-6 col-xl-3">
+        <div class="card admin-card stat-card">
+            <div class="stat-label">Kategoriler</div>
+            <div class="stat-value">@Model.CategoryCount</div>
+            <div class="stat-sub">&nbsp;</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <div class="col-lg-7">
+        <div class="card admin-card overflow-hidden">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h6 class="mb-0">Son Siparişler</h6>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="small">Tümünü gör</a>
+            </div>
+
+            @if (!Model.RecentOrders.Any())
+            {
+                <div class="text-center text-muted py-4 small">Henüz sipariş yok.</div>
+            }
+            else
+            {
+                <table class="table table-hover align-middle admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>No</th>
+                            <th>Müşteri</th>
+                            <th>Toplam</th>
+                            <th>Durum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td class="fw-semibold">#@o.Id</td>
+                                <td>@o.CustomerName</td>
+                                <td class="text-nowrap">@o.TotalAmount.ToString("C0", tr)</td>
+                                <td><span class="badge @o.StatusClass">@o.StatusText</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card admin-card overflow-hidden">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h6 class="mb-0">Stoğu Azalanlar</h6>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="small">Ürünler</a>
+            </div>
+
+            @if (!Model.LowStockProducts.Any())
+            {
+                <div class="text-center text-muted py-4 small">Stoğu azalan ürün yok.</div>
+            }
+            else
+            {
+                <table class="table table-hover align-middle admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ürün</th>
+                            <th class="text-end">Stok</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var p in Model.LowStockProducts)
+                        {
+                            <tr>
+                                <td>
+                                    <a asp-area="Admin" asp-controller="Products" asp-action="Edit" asp-route-id="@p.Id"
+                                       class="cart-name">@p.Name</a>
+                                </td>
+                                <td class="text-end">
+                                    <span
+                                    class="badge @(p.StockQuantity == 0 ? "bg-danger" : "bg-warning text-dark")">@p.StockQuantity</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
 </div>
