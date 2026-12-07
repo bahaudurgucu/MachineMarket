@@ -443,3 +443,16 @@ body {
   border-radius: 1rem;
   box-shadow: 0 2px 12px rgba(15, 23, 42, .06);
 }
+
+.admin-table th {
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #64748b;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-form {
+  max-width: 640px;
+}

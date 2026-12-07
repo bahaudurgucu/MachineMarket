@@ -42,6 +42,14 @@
                                         @User.Identity.Name
                                     </a>
                                     <ul class="dropdown-menu dropdown-menu-end">
+                                        @if (User.IsInRole("Admin"))
+                                        {
+                                            <li>
+                                                <a class="dropdown-item" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                                    Yönetim Paneli
+                                                </a>
+                                            </li>
+                                        }
                                         <li>
                                             <a class="dropdown-item" asp-controller="Orders" asp-action="Index">
                                                 Siparişlerim

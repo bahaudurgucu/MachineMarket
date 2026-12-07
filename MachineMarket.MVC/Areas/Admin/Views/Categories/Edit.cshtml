@@ -1,0 +1,12 @@
+@model CategoryFormViewModel
+@{
+    ViewData["Title"] = "Kategoriyi Düzenle";
+}
+
+<div class="card admin-card admin-form p-4">
+    <partial name="_Form" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
