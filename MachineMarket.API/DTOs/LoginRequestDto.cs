@@ -5,7 +5,7 @@ namespace MachineMarket.API.DTOs;
 
 public class LoginRequestDto
 {
-    [Required, EmailAddress]
+    [Required, RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$")]
     public string Email { get; set; } = null!;
     [Required, MinLength(6)]
     public string Password { get; set; } = null!;
