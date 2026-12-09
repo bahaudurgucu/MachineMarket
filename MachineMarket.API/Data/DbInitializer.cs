@@ -74,5 +74,22 @@ public static class DbInitializer
             if (result.Succeeded)
                 await userManager.AddToRoleAsync(admin, "Admin");
         }
+
+        // Deneme için hazır müşteri hesabı
+        var testEmail = "tester@machinemarket.com";
+        if (await userManager.FindByEmailAsync(testEmail) == null)
+        {
+            var tester = new ApplicationUser
+            {
+                FullName = "Test Kullanıcı",
+                UserName = testEmail,
+                Email = testEmail,
+                EmailConfirmed = true
+            };
+
+            var testResult = await userManager.CreateAsync(tester, "Tester123");
+            if (testResult.Succeeded)
+                await userManager.AddToRoleAsync(tester, "User");
+        }
     }
 }

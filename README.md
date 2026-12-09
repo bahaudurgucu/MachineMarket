@@ -1,79 +1,73 @@
 # MachineMarket
 
-İkinci el sanayi makineleri için B2B pazaryeri e-ticaret uygulaması (bitirme projesi).
-Müşteriler makineleri filtreleyip sepete ekler, sipariş verir ve teslim aldıkları ürünleri puanlar.
-Yönetici ürün, kategori, sipariş ve yorumları admin panelinden yönetir.
+Bitirme projesi: ikinci el sanayi makinelerinin satıldığı bir e-ticaret sitesi.
 
-## Teknolojiler
+Müşteri makineleri filtreleyip sepete ekler, sipariş verir ve teslim aldığı ürünü puanlar.
+Yönetici (admin) ürünleri, kategorileri, siparişleri ve yorumları yönetir.
 
-- .NET 10, ASP.NET Core Web API ve ASP.NET Core MVC (Razor, Areas)
-- Entity Framework Core 10 (Code First, Migrations) ve PostgreSQL 16 (Docker)
-- ASP.NET Core Identity (roller: Admin, User) ve JWT
-- Bootstrap 5 ve Bootstrap Icons
+## Nasıl çalıştırılır?
 
-## Kurulum
+Bilgisayarda **.NET 10 SDK** ve **Docker** kurulu olmalı. Üç terminal adımı yeterli:
 
-Gereksinimler: .NET 10 SDK ve Docker.
-
-1. **Veritabanı** (ayarlar `.env` dosyasında hazır):
+1. **Veritabanını başlat** (proje klasöründe):
    ```
    docker compose up -d
    ```
-2. **API** (http://localhost:5180):
+2. **API'yi başlat:**
    ```
    cd MachineMarket.API
    dotnet run
    ```
-   Açılışta migration'lar otomatik uygulanır, örnek kategoriler ve ürünler (fotoğraflarıyla) ve admin hesabı otomatik oluşturulur.
-3. **MVC** (http://localhost:5292), yeni bir terminalde:
+3. **Siteyi başlat** (yeni bir terminalde):
    ```
    cd MachineMarket.MVC
    dotnet run
    ```
-   Tarayıcıda http://localhost:5292 adresini aç. API, 5180 portunda çalışıyor olmalı.
 
-## Hesaplar
+Sonra tarayıcıda **http://localhost:5292** adresini aç.
+(API http://localhost:5180 adresinde çalışır. Veritabanı tabloları ve örnek ürünler ilk açılışta kendiliğinden oluşur.)
 
-| Rol | E-posta | Şifre |
+## Giriş bilgileri
+
+| Hesap | E-posta | Şifre |
 |---|---|---|
 | Admin | admin@machinemarket.com | Admin123.! |
-| Kullanıcı | Kayıt Ol sayfasından oluşturulur | - |
+| Test müşterisi | tester@machinemarket.com | Tester123 |
 
-Admin paneli: kullanıcı menüsünden **Yönetim Paneli** (`/Admin`).
+Admin ile giriş yapınca sağ üstteki isim menüsünden **Yönetim Paneli**'ne girilir.
 
-## Özellikler
+## Neler var?
 
-- Üyelik (kayıt, giriş), rol bazlı yetkilendirme, yetkisiz erişim sayfası
-- Ürün listeleme, arama, kategori / fiyat / makine durumu filtreleri ve sıralama
-- Sepet, ödeme formu (doğrulamalı), sipariş ve sipariş takibi
-- Sipariş durumları: Beklemede, Hazırlanıyor, Kargoda, Teslim edildi, İptal edildi (iptalde stok iade edilir)
-- Puanlama ve yorum: sadece ürünü sipariş edip **teslim alan** kullanıcı yorum yapabilir (kural API'de uygulanır), yorum düzenlenebilir ve silinebilir
-- Ürün fotoğrafı yükleme (jpg, png, webp, en fazla 5 MB)
-- Admin paneli: özet, kategori / ürün / sipariş / yorum yönetimi, filtreler
+- Üye olma ve giriş yapma
+- Ürünleri arama, kategori / fiyat / durum filtreleri ve sıralama
+- Sepet, ödeme formu ve sipariş verme
+- Sipariş takibi (Beklemede, Hazırlanıyor, Kargoda, Teslim edildi, İptal)
+- Teslim alınan ürüne puan verme ve yorum yazma
+- Ürün fotoğrafı yükleme
+- Admin paneli: özet, kategori, ürün, sipariş ve yorum yönetimi
 
-> Ödeme formu gösterim amaçlıdır. Kart bilgileri kaydedilmez ve hiçbir yere gönderilmez, gerçek ödeme alınmaz.
+Not: Ödeme formu sadece gösterim içindir, gerçek ödeme alınmaz ve kart bilgisi kaydedilmez.
 
-## Mimari
+## Kullanılan teknolojiler
 
-```
-MVC (Controller, View)  ->  ApiClient (HttpClient)  ->  Web API
-Web API: Controller -> Service (interface) -> Repository (interface) -> AppDbContext -> PostgreSQL
-```
+.NET 10 (Web API + MVC), Entity Framework Core, PostgreSQL (Docker), ASP.NET Identity ve JWT, Bootstrap 5.
 
-## Ödev gereksinimlerinin karşılandığı yerler
+## Ödev maddeleri nerede?
 
-| Gereksinim | Nerede |
+| Madde | Yeri |
 |---|---|
 | Admin paneli | `MachineMarket.MVC/Areas/Admin` |
-| Generic Repository Pattern | `MachineMarket.API/Repositories/Interfaces/IRepository.cs`, `Implementations/Repository.cs` (ve ona dayanan `ProductRepository`, `OrderRepository`, `ReviewRepository` vb.) |
-| Üyelik sistemi | `AuthController`, `AuthService`, `JwtTokenService` (API); `AccountController` (MVC, cookie) |
-| E-ticaret kapsamı | Sepet: `CartController` / `CartService`; ödeme formu: `Views/Orders/Checkout.cshtml`; ürün filtreleme: `Views/Products/Index.cshtml`; sipariş ve yorum servisleri |
-| SOLID | Interface'ler `Services/Interfaces` ve `Repositories/Interfaces`, bağımlılık enjeksiyonu `Program.cs` |
-| Frontend | Razor görünümleri, Bootstrap 5, `wwwroot/css/site.css` |
-| EF Core | `Data/AppDbContext.cs`, `Migrations/` (Code First, Npgsql) |
-| Web API | `MachineMarket.API/Controllers` (Products, Categories, Cart, Orders, Reviews, Auth, Uploads) |
+| Generic Repository | `MachineMarket.API/Repositories` (`IRepository`, `Repository`) |
+| Üyelik sistemi | `MachineMarket.API` içinde `AuthController`, `AuthService` |
+| E-ticaret (sepet, ödeme formu, filtreleme) | Sepet: `CartController`; ödeme formu: `Views/Orders/Checkout.cshtml`; filtreleme: `Views/Products/Index.cshtml` |
+| SOLID | `Services/Interfaces` ve `Repositories/Interfaces`, bağımlılıklar `Program.cs`'te verilir |
+| Frontend | `MachineMarket.MVC/Views`, Bootstrap 5 |
+| EF Core | `MachineMarket.API/Data/AppDbContext.cs`, `Migrations` |
+| Web API (CRUD) | `MachineMarket.API/Controllers` (ürün, kategori, sipariş, yorum, sepet) |
 
-## Notlar
+## Proje yapısı
 
-- Bu depodaki veritabanı şifresi, JWT anahtarı ve admin şifresi **sadece yerel geliştirme** içindir. Gerçek bir ortama alınacaksa ortam değişkenleri ile değiştirilmelidir (örneğin `Jwt__Key`, `ConnectionStrings__DefaultConnection`).
-- Yüklenen ürün fotoğrafları `MachineMarket.API/wwwroot/uploads/products` klasöründe tutulur.
+```
+MachineMarket.API   -> Web API (Controller -> Service -> Repository -> Veritabanı)
+MachineMarket.MVC   -> Site ve admin paneli (API'ye istek atar)
+```
