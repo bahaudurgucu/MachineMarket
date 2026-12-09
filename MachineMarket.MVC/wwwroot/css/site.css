@@ -110,7 +110,8 @@ body {
 .product-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #fff;
 }
 
 .condition-badge {
@@ -216,7 +217,8 @@ body {
 .detail-img img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #fff;
 }
 
 .detail-card {
@@ -272,7 +274,8 @@ body {
 .cart-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #fff;
 }
 
 .cart-name {
@@ -333,13 +336,21 @@ body {
 
 /* Kullanıcı menüsü: üstüne gelince açılır */
 @media (min-width: 576px) {
-  .user-menu:hover > .dropdown-menu {
+  .user-menu:hover > .dropdown-menu,
+  .category-menu:hover > .dropdown-menu {
     display: block;
     margin-top: 0;
   }
 }
 
+/* Sağdaki kullanıcı menüsü ekran dışına taşmasın */
 .user-menu .dropdown-menu {
+  right: 0;
+  left: auto;
+}
+
+.user-menu .dropdown-menu,
+.category-menu .dropdown-menu {
   border: 0;
   border-radius: .7rem;
   box-shadow: 0 8px 24px rgba(15, 23, 42, .12);
@@ -473,7 +484,8 @@ body {
 .admin-thumb img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  background: #fff;
 }
 
 .status-select {
@@ -507,4 +519,344 @@ body {
 .stat-sub {
   font-size: .8rem;
   color: #94a3b8;
+}
+/* Ana sayfa */
+.hero {
+  background: linear-gradient(135deg, var(--mm-navy) 0%, #1e3a8a 100%);
+  color: #fff;
+  border-radius: 1rem;
+  padding: 3rem 1.5rem;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.hero h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: .5rem;
+}
+
+.hero p {
+  color: #cbd5e1;
+  margin-bottom: 1.5rem;
+}
+
+.hero-search {
+  position: relative;
+  display: flex;
+  gap: .5rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.hero-search i {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #94a3b8;
+  z-index: 5;
+}
+
+.hero-search input {
+  padding-left: 2.8rem;
+  border-radius: .7rem;
+  border: 0;
+}
+
+.hero-search .btn {
+  border-radius: .7rem;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.home-section {
+  margin-bottom: 2.5rem;
+}
+
+.home-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+}
+
+.home-section-head h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.category-card {
+  display: block;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: .8rem;
+  padding: 1.1rem 1rem;
+  text-decoration: none;
+  color: var(--mm-navy);
+  transition: border-color .15s, box-shadow .15s, transform .15s;
+}
+
+.category-card:hover {
+  border-color: var(--mm-accent);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, .08);
+  transform: translateY(-2px);
+  color: var(--mm-navy);
+}
+
+.category-card-name {
+  font-weight: 600;
+}
+
+.category-card-count {
+  font-size: .85rem;
+  color: #64748b;
+  margin-top: .15rem;
+}
+
+.step-card {
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: .8rem;
+  padding: 1.25rem;
+  height: 100%;
+}
+
+.step-no {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--mm-accent);
+  color: var(--mm-navy);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: .75rem;
+}
+
+.step-title {
+  font-weight: 600;
+  margin-bottom: .25rem;
+}
+
+.step-text {
+  font-size: .9rem;
+  color: #64748b;
+}
+
+@media (max-width: 575.98px) {
+  .hero h1 {
+    font-size: 1.5rem;
+  }
+}
+
+/* Hakkımızda */
+.about-wrap {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+/* Logo üst menünün tam ortasında (geniş ekranlarda) */
+@media (min-width: 992px) {
+  .nav-brand-center {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+  }
+}
+
+/* Üst menü: sade aktif ve hover */
+.navbar .navbar-nav .nav-link {
+  transition: color .15s;
+}
+
+.navbar .nav-link.text-dark:hover,
+.navbar .user-menu:hover > .nav-link,
+.navbar .category-menu:hover > .nav-link {
+  color: #64748b !important;
+}
+
+.navbar .nav-link.nav-active {
+  font-weight: 700;
+  color: var(--mm-navy) !important;
+}
+
+/* Siparişlerim: tıklayınca açılan sipariş kartı */
+.order-toggle {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: .8rem 1rem;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.order-toggle:hover {
+  background: #f8fafc;
+}
+
+.order-chevron {
+  display: inline-block;
+  transition: transform .2s;
+}
+
+.order-toggle:not(.collapsed) .order-chevron {
+  transform: rotate(180deg);
+}
+
+/* Admin siparişler: detay satırı */
+.order-detail-row > td {
+  background: #f8fafc;
+  padding: 1rem 1.25rem;
+}
+
+.order-detail-btn.open .order-chevron {
+  transform: rotate(180deg);
+}
+
+.detail-label {
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #64748b;
+  font-weight: 600;
+  margin-bottom: .25rem;
+}
+
+/* Admin siparişler: durum filtresi */
+.status-filter {
+  display: inline-block;
+  padding: .3rem .8rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 999px;
+  background: #fff;
+  color: #475569;
+  font-size: .85rem;
+  text-decoration: none;
+}
+
+.status-filter span {
+  color: #94a3b8;
+  margin-left: .25rem;
+}
+
+.status-filter:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.status-filter.active {
+  background: var(--mm-navy);
+  border-color: var(--mm-navy);
+  color: #fff;
+}
+
+.status-filter.active span {
+  color: #cbd5e1;
+}
+
+/* Admin ürün detay görseli */
+.admin-detail-img {
+  aspect-ratio: 4 / 3;
+  background: #e2e8f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 3rem;
+  color: #94a3b8;
+}
+
+.admin-detail-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fff;
+}
+
+/* Admin ürünler: filtre satırları */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .6rem;
+}
+
+.filter-row-label {
+  width: 4.5rem;
+  font-size: .75rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: #64748b;
+  font-weight: 600;
+}
+
+/* Puan ve yorumlar */
+.stars {
+  color: var(--mm-accent);
+  font-size: .85rem;
+  letter-spacing: .05rem;
+  white-space: nowrap;
+}
+
+.review-section {
+  margin-top: 2.5rem;
+  max-width: 800px;
+}
+
+.review-card,
+.review-form-card {
+  border: 1px solid #e2e8f0;
+  border-radius: .8rem;
+}
+
+/* Yıldız seçme: 5'ten 1'e yazılır, row-reverse ile soldan sağa 1..5 görünür */
+.star-input {
+  display: inline-flex;
+  flex-direction: row-reverse;
+  gap: .15rem;
+}
+
+.star-input input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.star-input label {
+  font-size: 1.5rem;
+  color: #cbd5e1;
+  cursor: pointer;
+  transition: color .1s;
+}
+
+.star-input label:hover,
+.star-input label:hover ~ label,
+.star-input input:checked ~ label {
+  color: var(--mm-accent);
+}
+
+/* Siparişlerim: ürün puanlama formu */
+.rate-form {
+  margin-top: .5rem;
+  padding: .75rem;
+  background: #f8fafc;
+  border-radius: .6rem;
+}
+
+/* Admin sayfasında şablondan gelen alt boşluk olmasın */
+.admin-body {
+  margin-bottom: 0;
+}
+
+/* Erişim yetkin yok sayfası */
+.denied-icon {
+  font-size: 2.75rem;
+  color: #dc2626;
 }

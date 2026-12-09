@@ -13,13 +13,43 @@ public class ProductsController : AdminBaseController
         _api = api;
     }
 
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(int? categoryId, string? condition, bool outOfStock = false)
     {
         var result = await _api.GetAsync<List<ProductDto>>("api/products");
         if (!result.Success)
             TempData["Error"] = result.Error;
 
-        return View(result.Data ?? new List<ProductDto>());
+        var categoriesResult = await _api.GetAsync<List<CategoryDto>>("api/categories");
+
+        var products = result.Data ?? new List<ProductDto>();
+        var categories = categoriesResult.Data ?? new List<CategoryDto>();
+
+        ViewBag.Categories = categories;
+        ViewBag.TotalCount = products.Count;
+        ViewBag.OutOfStockCount = products.Count(p => p.StockQuantity == 0);
+        ViewBag.CategoryCounts = products.GroupBy(p => p.CategoryId).ToDictionary(g => g.Key, g => g.Count());
+        ViewBag.ConditionCounts = products.GroupBy(p => p.Condition).ToDictionary(g => g.Key, g => g.Count());
+        ViewBag.CategoryId = categoryId;
+        ViewBag.Condition = condition;
+        ViewBag.OutOfStock = outOfStock;
+
+        if (categoryId.HasValue)
+            products = products.Where(p => p.CategoryId == categoryId.Value).ToList();
+        if (!string.IsNullOrWhiteSpace(condition))
+            products = products.Where(p => p.Condition == condition).ToList();
+        if (outOfStock)
+            products = products.Where(p => p.StockQuantity == 0).ToList();
+
+        return View(products);
+    }
+
+    public async Task<IActionResult> Details(int id)
+    {
+        var result = await _api.GetAsync<ProductDto>($"api/products/{id}");
+        if (!result.Success || result.Data == null)
+            return NotFound();
+
+        return View(result.Data);
     }
 
     [HttpGet]

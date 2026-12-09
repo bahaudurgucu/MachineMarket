@@ -1,0 +1,119 @@
+﻿@model ProductListViewModel
+@using System.Globalization
+@{
+    ViewData["Title"] = "Ürünler";
+    var tr = new CultureInfo("tr-TR");
+}
+
+<form method="get" asp-controller="Products" asp-action="Index">
+
+    <div class="mb-3">
+        <h1 class="page-title">Makine İlanları</h1>
+        <div class="text-muted small">İkinci el sanayi makinelerini keşfet, durumuna ve fiyatına göre filtrele.</div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
+        <div class="small text-muted flex-grow-1">@Model.Products.Count ilan bulundu</div>
+
+        <div class="d-flex gap-2">
+            <div class="search-box">
+                <i class="bi bi-search"></i>
+                <input type="text" name="search" value="@Model.Search" class="form-control"
+                       placeholder="Makine ara..." />
+            </div>
+            <select name="sort" class="form-select sort-select" onchange="this.form.submit()">
+                <option value="" selected="@(string.IsNullOrEmpty(Model.Sort))">Sırala</option>
+                <option value="price_asc" selected="@(Model.Sort == "price_asc")">Fiyat: Artan</option>
+                <option value="price_desc" selected="@(Model.Sort == "price_desc")">Fiyat: Azalan</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <aside class="col-lg-3 col-xl-2">
+            <div class="card filter-card p-3">
+
+                <div class="filter-title mb-2">Kategori</div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="categoryId" id="cat-all" value=""
+                           checked="@(Model.CategoryId == null)" onchange="this.form.submit()" />
+                    <label class="form-check-label" for="cat-all">Tümü</label>
+                </div>
+                @foreach (var c in Model.Categories)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="categoryId" id="cat-@c.Id" value="@c.Id"
+                               checked="@(Model.CategoryId == c.Id)" onchange="this.form.submit()" />
+                        <label class="form-check-label" for="cat-@c.Id">@c.Name</label>
+                    </div>
+                }
+
+                <hr />
+
+                <div class="filter-title mb-2">Fiyat (₺)</div>
+                <div class="d-flex gap-2">
+                    <input type="number" name="minPrice" value="@Model.MinPrice" min="0" step="1"
+                           class="form-control form-control-sm" placeholder="En az" />
+                    <input type="number" name="maxPrice" value="@Model.MaxPrice" min="0" step="1"
+                           class="form-control form-control-sm" placeholder="En çok" />
+                </div>
+
+                <hr />
+
+                <div class="filter-title mb-2">Makine Durumu</div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="condition" id="cond-all" value=""
+                           checked="@(string.IsNullOrEmpty(Model.Condition))" onchange="this.form.submit()" />
+                    <label class="form-check-label" for="cond-all">Hepsi</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="condition" id="cond-very" value="VeryGood"
+                           checked="@(Model.Condition == "VeryGood")" onchange="this.form.submit()" />
+                    <label class="form-check-label" for="cond-very">Çok İyi</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="condition" id="cond-good" value="Good"
+                           checked="@(Model.Condition == "Good")" onchange="this.form.submit()" />
+                    <label class="form-check-label" for="cond-good">İyi</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio" name="condition" id="cond-bad" value="Bad"
+                           checked="@(Model.Condition == "Bad")" onchange="this.form.submit()" />
+                    <label class="form-check-label" for="cond-bad">Kötü</label>
+                </div>
+
+                <button type="submit" class="btn btn-accent w-100 mt-3">Filtrele</button>
+                <a asp-controller="Products" asp-action="Index" class="btn btn-outline-secondary btn-sm w-100 mt-2">
+                    <i class="bi bi-arrow-repeat"></i> Filtreleri sıfırla
+                </a>
+            </div>
+        </aside>
+
+        <section class="col-lg-9 col-xl-10">
+
+            @if (Model.Error != null)
+            {
+                <div class="alert alert-danger">@Model.Error</div>
+            }
+
+
+            @if (!Model.Products.Any() && Model.Error == null)
+            {
+                <div class="text-center text-muted py-5">
+                    <i class="bi bi-search fs-1"></i>
+                    <p class="mt-2">Aradığın kriterlere uygun makine bulunamadı.</p>
+                </div>
+            }
+
+            <div class="row g-3">
+                @foreach (var p in Model.Products)
+                {
+                    <div class="col-6 col-lg-4 col-xxl-3">
+                        <partial name="_ProductCard" model="p" />
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</form>

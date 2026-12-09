@@ -20,6 +20,11 @@ public class CategoriesController : AdminBaseController
         if (!result.Success)
             TempData["Error"] = result.Error;
 
+        var productsResult = await _api.GetAsync<List<ProductDto>>("api/products");
+        ViewBag.ProductCounts = (productsResult.Data ?? new List<ProductDto>())
+            .GroupBy(p => p.CategoryId)
+            .ToDictionary(g => g.Key, g => g.Count());
+
         return View(result.Data ?? new List<CategoryDto>());
     }
 

@@ -10,24 +10,36 @@ public class ProductService : IProductService
 {
     private readonly IProductRepository _productRepository;
     private readonly IRepository<Category> _categoryRepository;
+    private readonly IReviewRepository _reviewRepository;
 
-    public ProductService(IProductRepository productRepository, IRepository<Category> categoryRepository)
+    public ProductService(
+        IProductRepository productRepository,
+        IRepository<Category> categoryRepository,
+        IReviewRepository reviewRepository)
     {
         _productRepository = productRepository;
         _categoryRepository = categoryRepository;
+        _reviewRepository = reviewRepository;
     }
 
     public async Task<List<ProductResponseDto>> GetAllAsync(
         int? categoryId, string? search, decimal? minPrice, decimal? maxPrice, MachineCondition? condition)
     {
         var products = await _productRepository.GetFilteredProductsAsync(categoryId, search, minPrice, maxPrice, condition);
-        return products.Select(MapToDto).ToList();
+        var summaries = await _reviewRepository.GetRatingSummariesAsync();
+        return products
+            .Select(p => MapToDto(p, summaries.GetValueOrDefault(p.Id)))
+            .ToList();
     }
 
     public async Task<ProductResponseDto?> GetByIdAsync(int id)
     {
         var product = await _productRepository.GetByIdWithCategoryAsync(id);
-        return product == null ? null : MapToDto(product);
+        if (product == null)
+            return null;
+
+        var summaries = await _reviewRepository.GetRatingSummariesAsync();
+        return MapToDto(product, summaries.GetValueOrDefault(product.Id));
     }
 
     public async Task<ProductResponseDto?> CreateAsync(ProductRequestDto dto)
@@ -88,7 +100,7 @@ public class ProductService : IProductService
         return true;
     }
 
-    private static ProductResponseDto MapToDto(Product product)
+    private static ProductResponseDto MapToDto(Product product, RatingSummary? rating = null)
     {
         return new ProductResponseDto
         {
@@ -100,7 +112,9 @@ public class ProductService : IProductService
             Condition = product.Condition.ToString(),
             ImageUrl = product.ImageUrl,
             CategoryId = product.CategoryId,
-            CategoryName = product.Category?.Name
+            CategoryName = product.Category?.Name,
+            AverageRating = rating == null ? 0 : Math.Round(rating.Average, 1),
+            ReviewCount = rating?.Count ?? 0
         };
     }
     public async Task<bool> HasOrdersAsync(int id)

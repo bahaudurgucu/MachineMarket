@@ -24,7 +24,8 @@
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Phone" class="form-label"></label>
-                        <input asp-for="Phone" class="form-control" placeholder="05XXXXXXXXX" />
+                        <input asp-for="Phone" class="form-control" placeholder="05XX XXX XX XX" inputmode="numeric"
+                               maxlength="14" autocomplete="tel" />
                         <span asp-validation-for="Phone" class="text-danger"></span>
                     </div>
                     <div class="col-12">
@@ -36,11 +37,7 @@
             </div>
 
             <div class="card form-card p-4">
-                <h5 class="mb-1">Ödeme Bilgileri</h5>
-                <div class="small text-muted mb-3">
-                    <i class="bi bi-info-circle"></i>
-                    Bu bir demo uygulamadır. Kart bilgileri kaydedilmez ve hiçbir yere gönderilmez.
-                </div>
+                <h5 class="mb-3">Ödeme Bilgileri</h5>
                 <div class="row g-3">
                     <div class="col-12">
                         <label asp-for="CardHolder" class="form-label"></label>
@@ -50,17 +47,19 @@
                     <div class="col-md-6">
                         <label asp-for="CardNumber" class="form-label"></label>
                         <input asp-for="CardNumber" class="form-control" placeholder="0000 0000 0000 0000"
-                               autocomplete="cc-number" />
+                               inputmode="numeric" maxlength="19" autocomplete="cc-number" />
                         <span asp-validation-for="CardNumber" class="text-danger"></span>
                     </div>
                     <div class="col-md-3">
                         <label asp-for="Expiry" class="form-label"></label>
-                        <input asp-for="Expiry" class="form-control" placeholder="AA/YY" autocomplete="cc-exp" />
+                        <input asp-for="Expiry" class="form-control" placeholder="AA/YY" inputmode="numeric"
+                               maxlength="5" autocomplete="cc-exp" />
                         <span asp-validation-for="Expiry" class="text-danger"></span>
                     </div>
                     <div class="col-md-3">
                         <label asp-for="Cvv" class="form-label"></label>
-                        <input asp-for="Cvv" class="form-control" autocomplete="cc-csc" />
+                        <input asp-for="Cvv" class="form-control" placeholder="123" inputmode="numeric"
+                               maxlength="3" autocomplete="cc-csc" />
                         <span asp-validation-for="Cvv" class="text-danger"></span>
                     </div>
                 </div>
@@ -94,4 +93,42 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Sadece rakam bırakır
+        const digits = v => v.replace(/\D/g, '');
+
+        // Telefon: sadece rakam, 05XX XXX XX XX biçiminde gruplanır
+        document.getElementById('Phone').addEventListener('input', function () {
+            const d = digits(this.value).slice(0, 11);
+            this.value = [d.slice(0, 4), d.slice(4, 7), d.slice(7, 9), d.slice(9, 11)]
+                .filter(Boolean).join(' ');
+        });
+
+        // Kart numarası: rakamlar 4'erli gruplanır (0000 0000 0000 0000)
+        document.getElementById('CardNumber').addEventListener('input', function () {
+            this.value = digits(this.value).slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+        });
+
+        // Son kullanma: "/" otomatik eklenir, ay 01-12 olmak zorunda
+        const expiry = document.getElementById('Expiry');
+        expiry.addEventListener('input', function (e) {
+            let d = digits(this.value).slice(0, 4);
+
+            if (d.length === 1 && d > '1') d = '0' + d;           // 5 -> 05
+            if (d.length >= 2 && +d.slice(0, 2) > 12) d = '12' + d.slice(2);
+            if (d.length >= 2 && d.slice(0, 2) === '00') d = '01' + d.slice(2);
+
+            // Silerken "/" yüzünden takılmasın
+            if (e.inputType === 'deleteContentBackward' && d.length === 2) {
+                this.value = d;
+                return;
+            }
+            this.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
+        });
+
+        // CVV: sadece rakam, 3 hane
+        document.getElementById('Cvv').addEventListener('input', function () {
+            this.value = digits(this.value).slice(0, 3);
+        });
+    </script>
 }

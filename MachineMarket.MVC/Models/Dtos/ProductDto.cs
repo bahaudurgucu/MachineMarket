@@ -13,6 +13,8 @@ public class ProductDto
     public string? ImageUrl { get; set; }
     public int CategoryId { get; set; }
     public string? CategoryName { get; set; }
+    public double AverageRating { get; set; }
+    public int ReviewCount { get; set; }
 
     // Ekranda gösterilecek durum yazısı ve rengi
     public string ConditionText => Condition switch

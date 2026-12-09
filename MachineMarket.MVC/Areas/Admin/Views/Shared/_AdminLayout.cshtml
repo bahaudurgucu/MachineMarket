@@ -14,12 +14,12 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 
-<body>
+<body class="admin-body">
     <div class="admin-wrap">
 
         <aside class="admin-sidebar">
             <div class="admin-brand">
-                <i class="bi bi-gear-wide-connected"></i> MachineMarket
+                MachineMarket
                 <small>Yönetim Paneli</small>
             </div>
 
@@ -35,6 +35,9 @@
                 </a>
                 <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="@Active("Orders")">
                     <i class="bi bi-receipt"></i> Siparişler
+                </a>
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="@Active("Reviews")">
+                    <i class="bi bi-chat-square-text"></i> Yorumlar
                 </a>
             </nav>
 

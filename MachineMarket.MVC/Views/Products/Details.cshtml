@@ -3,6 +3,8 @@
 @{
     ViewData["Title"] = Model.Name;
     var tr = new CultureInfo("tr-TR");
+    var reviews = ViewBag.Reviews as ProductReviewsDto ?? new ProductReviewsDto();
+    bool isAdmin = User.IsInRole("Admin");
 }
 
 @if (TempData["Success"] != null)
@@ -33,6 +35,20 @@
         <div class="card detail-card p-4 h-100 d-flex flex-column">
             <div><span class="cat-tag">@Model.CategoryName</span></div>
             <h1 class="h3 mt-2">@Model.Name</h1>
+
+            <div class="mb-2">
+                <partial name="_Stars" model="reviews.AverageRating" />
+                @if (reviews.ReviewCount > 0)
+                {
+                    <a href="#yorumlar" class="small text-muted text-decoration-none ms-1">
+                        @reviews.AverageRating.ToString("0.0", tr) (@reviews.ReviewCount yorum)
+                    </a>
+                }
+                else
+                {
+                    <a href="#yorumlar" class="small text-muted text-decoration-none ms-1">Henüz yorum yok</a>
+                }
+            </div>
 
             <div class="mb-3">
                 <span class="badge @Model.ConditionClass">@Model.ConditionText</span>
@@ -81,3 +97,76 @@
         </div>
     </div>
 </div>
+
+<section id="yorumlar" class="review-section">
+    <h2 class="h5 mb-3">Yorumlar</h2>
+
+    @if (reviews.CanReview)
+    {
+        <div class="card review-form-card p-3 mb-3">
+            <form asp-action="AddReview" asp-route-id="@Model.Id" method="post">
+                <div class="mb-2 fw-semibold small">Bu ürünü değerlendir</div>
+
+                <div class="star-input mb-2">
+                    @for (var i = 5; i >= 1; i--)
+                    {
+                        <input type="radio" name="rating" id="star-@i" value="@i" required />
+                        <label for="star-@i" title="@i puan"><i class="bi bi-star-fill"></i></label>
+                    }
+                </div>
+
+                <textarea name="comment" class="form-control mb-2" rows="3" maxlength="500"
+                          placeholder="Yorumun (isteğe bağlı)"></textarea>
+                <button type="submit" class="btn btn-accent btn-sm">Yorumu gönder</button>
+            </form>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(reviews.CannotReviewReason))
+    {
+        <div class="small text-muted mb-3">@reviews.CannotReviewReason</div>
+    }
+
+    @if (!reviews.Reviews.Any())
+    {
+        <div class="text-muted small">Bu ürüne henüz yorum yapılmamış.</div>
+    }
+
+    @foreach (var r in reviews.Reviews)
+    {
+        <div class="card review-card p-3 mb-2">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="fw-semibold">@r.UserName</div>
+                    <div class="d-flex align-items-center gap-2">
+                        <partial name="_Stars" model="(double)r.Rating" />
+                        <span class="small text-muted">@r.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy", tr)</span>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    @if (r.IsMine)
+                    {
+                        <partial name="_ReviewEditButton" model="r" />
+                    }
+                    @if (r.IsMine || isAdmin)
+                    {
+                        <form asp-action="DeleteReview" asp-route-id="@r.Id" asp-route-productId="@Model.Id" method="post"
+                              onsubmit="return confirm('Bu yorum silinsin mi?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(r.Comment))
+            {
+                <p class="mb-0 mt-2 small">@r.Comment</p>
+            }
+
+            @if (r.IsMine)
+            {
+                <partial name="_ReviewEditForm" model="r" />
+            }
+        </div>
+    }
+</section>

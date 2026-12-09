@@ -13,4 +13,6 @@ public class ProductResponseDto
     public string? ImageUrl { get; set; }
     public int CategoryId { get; set; }
     public string? CategoryName { get; set; }
+    public double AverageRating { get; set; }
+    public int ReviewCount { get; set; }
 }

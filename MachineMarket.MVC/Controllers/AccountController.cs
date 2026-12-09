@@ -16,6 +16,13 @@ public class AccountController : Controller
         _api = api;
     }
 
+    // Giriş yapmış ama yetkisi olmayan kullanıcılar buraya yönlendirilir
+    [HttpGet]
+    public IActionResult AccessDenied()
+    {
+        return View();
+    }
+
     [HttpGet]
     public IActionResult Login(string? returnUrl = null)
     {

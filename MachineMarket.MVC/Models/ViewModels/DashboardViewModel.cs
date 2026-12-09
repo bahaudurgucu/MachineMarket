@@ -13,4 +13,5 @@ public class DashboardViewModel
 
     public List<OrderDto> RecentOrders { get; set; } = new();
     public List<ProductDto> LowStockProducts { get; set; } = new();
+    public List<ReviewDto> RecentReviews { get; set; } = new();
 }

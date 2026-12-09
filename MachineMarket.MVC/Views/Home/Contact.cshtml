@@ -1,0 +1,57 @@
+@{
+    ViewData["Title"] = "İletişim";
+
+    // Gösterilecek bilgileri buraya yaz. Boş bırakılan satır sayfada görünmez.
+    var email = "iletisim@machinemarket.com";
+    var phone = "0212 000 00 00";
+    var address = "Örnek Mah. Sanayi Cad. No: 1, İstanbul";
+    var hours = "Hafta içi 09:00 - 18:00";
+
+    var hasAny = !string.IsNullOrWhiteSpace(email) || !string.IsNullOrWhiteSpace(phone)
+              || !string.IsNullOrWhiteSpace(address) || !string.IsNullOrWhiteSpace(hours);
+}
+
+<div class="about-wrap">
+    <h1 class="page-title mb-1">İletişim</h1>
+    <p class="text-muted">Sorularınız ve talepleriniz için bize ulaşabilirsiniz.</p>
+
+    <div class="card form-card p-4">
+        @if (!hasAny)
+        {
+            <div class="text-muted">İletişim bilgileri yakında eklenecek.</div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-3">
+                @if (!string.IsNullOrWhiteSpace(email))
+                {
+                    <div>
+                        <div class="step-title">E-posta</div>
+                        <a href="mailto:@email">@email</a>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(phone))
+                {
+                    <div>
+                        <div class="step-title">Telefon</div>
+                        <a href="tel:@phone.Replace(" ", "")">@phone</a>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(address))
+                {
+                    <div>
+                        <div class="step-title">Adres</div>
+                        <div>@address</div>
+                    </div>
+                }
+                @if (!string.IsNullOrWhiteSpace(hours))
+                {
+                    <div>
+                        <div class="step-title">Çalışma Saatleri</div>
+                        <div>@hours</div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>

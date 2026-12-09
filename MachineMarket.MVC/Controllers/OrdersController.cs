@@ -22,6 +22,11 @@ public class OrdersController : Controller
         if (!result.Success)
             TempData["Error"] = result.Error;
 
+        // Kullanıcının daha önce verdiği puanlar (ürün numarasına göre)
+        var reviewsResult = await _api.GetAsync<List<ReviewDto>>("api/reviews/mine");
+        ViewBag.MyReviews = (reviewsResult.Data ?? new List<ReviewDto>())
+            .ToDictionary(r => r.ProductId, r => r);
+
         return View(result.Data ?? new List<OrderDto>());
     }
 
@@ -56,7 +61,7 @@ public class OrdersController : Controller
         var result = await _api.PostAsync<OrderCreatedDto>("api/orders", new
         {
             ContactName = model.FullName,
-            ContactPhone = model.Phone,
+            ContactPhone = new string(model.Phone.Where(char.IsDigit).ToArray()),
             model.Note
         });
         if (!result.Success || result.Data?.Order == null)

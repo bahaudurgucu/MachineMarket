@@ -3,19 +3,98 @@
 @{
     ViewData["Title"] = "Ürünler";
     var tr = new CultureInfo("tr-TR");
+
+    var categories = ViewBag.Categories as List<CategoryDto> ?? new List<CategoryDto>();
+    var categoryCounts = ViewBag.CategoryCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    var conditionCounts = ViewBag.ConditionCounts as Dictionary<string, int> ?? new Dictionary<string, int>();
+    int? currentCategory = ViewBag.CategoryId as int?;
+    string? currentCondition = ViewBag.Condition as string;
+    bool outOfStock = ViewBag.OutOfStock is true;
+    bool noFilter = currentCategory == null && string.IsNullOrEmpty(currentCondition) && !outOfStock;
+
+    var conditions = new (string Key, string Text)[]
+    {
+        ("VeryGood", "Çok İyi"),
+        ("Good", "İyi"),
+        ("Bad", "Kötü")
+    };
+
+    // Diğer filtreler korunur, sadece tıklanan grup değişir
+    string? StockParam() => outOfStock ? "true" : null;
+}
+
+@{
+    int activeFilterCount = (currentCategory != null ? 1 : 0)
+                          + (!string.IsNullOrEmpty(currentCondition) ? 1 : 0)
+                          + (outOfStock ? 1 : 0);
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <div class="text-muted small">@Model.Count ürün</div>
-    <a asp-action="Create" class="btn btn-accent btn-sm">
-        <i class="bi bi-plus-lg"></i> Yeni Ürün
-    </a>
+    <div class="d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-dark btn-sm" data-bs-toggle="collapse"
+                data-bs-target="#filter-panel" aria-expanded="false" aria-controls="filter-panel">
+            Filtrele
+            @if (activeFilterCount > 0)
+            {
+                <span class="badge bg-dark ms-1">@activeFilterCount</span>
+            }
+            <i class="bi bi-chevron-down ms-1"></i>
+        </button>
+
+        @if (activeFilterCount > 0)
+        {
+            <a asp-action="Index" class="small text-muted">Filtreleri temizle</a>
+        }
+    </div>
+
+    <a asp-action="Create" class="btn btn-accent btn-sm text-nowrap">Yeni Ürün</a>
+</div>
+
+<div class="collapse" id="filter-panel">
+    <div class="card admin-card p-3 mb-3">
+        <div class="filter-row">
+            <span class="filter-row-label">Kategori</span>
+            <a asp-action="Index" asp-route-condition="@currentCondition" asp-route-outOfStock="@StockParam()"
+               class="status-filter @(currentCategory == null ? "active" : "")">Tümü</a>
+            @foreach (var c in categories)
+            {
+                var count = categoryCounts.TryGetValue(c.Id, out var n) ? n : 0;
+                <a asp-action="Index" asp-route-categoryId="@c.Id" asp-route-condition="@currentCondition"
+                   asp-route-outOfStock="@StockParam()"
+                   class="status-filter @(currentCategory == c.Id ? "active" : "")">@c.Name <span>@count</span></a>
+            }
+        </div>
+
+        <div class="filter-row">
+            <span class="filter-row-label">Durum</span>
+            <a asp-action="Index" asp-route-categoryId="@currentCategory" asp-route-outOfStock="@StockParam()"
+               class="status-filter @(string.IsNullOrEmpty(currentCondition) ? "active" : "")">Tümü</a>
+            @foreach (var cond in conditions)
+            {
+                var count = conditionCounts.TryGetValue(cond.Key, out var n) ? n : 0;
+                <a asp-action="Index" asp-route-categoryId="@currentCategory" asp-route-condition="@cond.Key"
+                   asp-route-outOfStock="@StockParam()"
+                   class="status-filter @(currentCondition == cond.Key ? "active" : "")">@cond.Text <span>@count</span></a>
+            }
+        </div>
+
+        <div class="filter-row">
+            <span class="filter-row-label">Stok</span>
+            <a asp-action="Index" asp-route-categoryId="@currentCategory" asp-route-condition="@currentCondition"
+               class="status-filter @(!outOfStock ? "active" : "")">Hepsi</a>
+            <a asp-action="Index" asp-route-categoryId="@currentCategory" asp-route-condition="@currentCondition"
+               asp-route-outOfStock="true"
+               class="status-filter @(outOfStock ? "active" : "")">Stokta yok <span>@ViewBag.OutOfStockCount</span></a>
+        </div>
+    </div>
 </div>
 
 <div class="card admin-card overflow-hidden">
     @if (!Model.Any())
     {
-        <div class="text-center text-muted py-5">Henüz ürün yok.</div>
+        <div class="text-center text-muted py-5">
+            @(noFilter ? "Henüz ürün yok." : "Bu filtrelere uygun ürün yok.")
+        </div>
     }
     else
     {
@@ -26,8 +105,7 @@
                     <th>Kategori</th>
                     <th>Fiyat</th>
                     <th>Stok</th>
-                    <th>Durum</th>
-                    <th class="text-end">İşlemler</th>
+                    <th class="text-end"></th>
                 </tr>
             </thead>
             <tbody>
@@ -50,15 +128,10 @@
                             </div>
                         </td>
                         <td><span class="cat-tag">@p.CategoryName</span></td>
-                        <td>@p.Price.ToString("C0", tr)</td>
+                        <td class="text-nowrap">@p.Price.ToString("C0", tr)</td>
                         <td class="@(p.StockQuantity == 0 ? "text-danger fw-semibold" : "")">@p.StockQuantity</td>
-                        <td><span class="badge @p.ConditionClass">@p.ConditionText</span></td>
-                        <td class="text-end text-nowrap">
-                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
-                            <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline"
-                                  onsubmit="return confirm('Bu ürün silinsin mi?');">
-                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
-                            </form>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@p.Id" class="btn btn-outline-dark btn-sm">Detay</a>
                         </td>
                     </tr>
                 }

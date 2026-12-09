@@ -1,0 +1,75 @@
+@model List<ReviewDto>
+@using System.Globalization
+@{
+    ViewData["Title"] = "Yorumlar";
+    var tr = new CultureInfo("tr-TR");
+
+    var ratingCounts = ViewBag.RatingCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
+    int? currentProduct = ViewBag.ProductId as int?;
+    int? currentRating = ViewBag.Rating as int?;
+    string? productName = ViewBag.ProductName as string;
+}
+
+<div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <a asp-action="Index" asp-route-productId="@currentProduct"
+       class="status-filter @(currentRating == null ? "active" : "")">Tümü <span>@ViewBag.TotalCount</span></a>
+    @for (var i = 5; i >= 1; i--)
+    {
+        var count = ratingCounts.TryGetValue(i, out var n) ? n : 0;
+        <a asp-action="Index" asp-route-productId="@currentProduct" asp-route-rating="@i"
+           class="status-filter @(currentRating == i ? "active" : "")">@i yıldız <span>@count</span></a>
+    }
+
+    @if (currentProduct != null)
+    {
+        <span class="small text-muted ms-2">
+            Ürün: <strong>@(productName ?? "#" + currentProduct)</strong>
+            · <a asp-action="Index" asp-route-rating="@currentRating">Ürün filtresini kaldır</a>
+        </span>
+    }
+</div>
+
+<div class="card admin-card overflow-hidden">
+    @if (!Model.Any())
+    {
+        <div class="text-center text-muted py-5">
+            @(currentProduct == null && currentRating == null ? "Henüz yorum yok." : "Bu filtrelere uygun yorum yok.")
+        </div>
+    }
+    else
+    {
+        <table class="table table-hover align-middle admin-table mb-0">
+            <thead>
+                <tr>
+                    <th>Ürün</th>
+                    <th>Kullanıcı</th>
+                    <th>Puan</th>
+                    <th>Yorum</th>
+                    <th>Tarih</th>
+                    <th class="text-end"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">
+                            <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId"
+                               class="text-dark text-decoration-none">@r.ProductName</a>
+                        </td>
+                        <td>@r.UserName</td>
+                        <td class="text-nowrap"><partial name="_Stars" model="(double)r.Rating" /></td>
+                        <td class="small admin-note">@(string.IsNullOrWhiteSpace(r.Comment) ? "-" : r.Comment)</td>
+                        <td class="text-muted text-nowrap">@r.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy", tr)</td>
+                        <td class="text-end">
+                            <form asp-action="Delete" asp-route-id="@r.Id" asp-route-productId="@currentProduct" method="post"
+                                  onsubmit="return confirm('Bu yorum silinsin mi?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+</div>

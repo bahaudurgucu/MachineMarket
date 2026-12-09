@@ -1,0 +1,10 @@
+@model double
+@{
+    var full = (int)Math.Round(Model, MidpointRounding.AwayFromZero);
+}
+<span class="stars" title="@Model.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) / 5">
+    @for (var i = 1; i <= 5; i++)
+    {
+        <i class="bi @(i <= full ? "bi-star-fill" : "bi-star")"></i>
+    }
+</span>

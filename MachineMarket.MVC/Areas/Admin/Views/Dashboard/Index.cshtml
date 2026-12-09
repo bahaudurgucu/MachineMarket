@@ -116,3 +116,48 @@
         </div>
     </div>
 </div>
+
+<div class="row g-3 mt-0">
+    <div class="col-12">
+        <div class="card admin-card overflow-hidden">
+            <div class="d-flex justify-content-between align-items-center p-3 pb-2">
+                <h6 class="mb-0">Son Yorumlar</h6>
+                <a asp-area="Admin" asp-controller="Reviews" asp-action="Index" class="small">Tümünü gör</a>
+            </div>
+
+            @if (!Model.RecentReviews.Any())
+            {
+                <div class="text-center text-muted py-4 small">Henüz yorum yok.</div>
+            }
+            else
+            {
+                <table class="table table-hover align-middle admin-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Kullanıcı</th>
+                            <th>Puan</th>
+                            <th>Yorum</th>
+                            <th>Tarih</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model.RecentReviews)
+                        {
+                            <tr>
+                                <td class="fw-semibold">
+                                    <a asp-area="Admin" asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId"
+                                       class="text-dark text-decoration-none">@r.ProductName</a>
+                                </td>
+                                <td>@r.UserName</td>
+                                <td class="text-nowrap"><partial name="_Stars" model="(double)r.Rating" /></td>
+                                <td class="small admin-note">@(string.IsNullOrWhiteSpace(r.Comment) ? "-" : r.Comment)</td>
+                                <td class="text-muted text-nowrap">@r.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy", tr)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

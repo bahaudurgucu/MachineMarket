@@ -1,0 +1,87 @@
+@model ProductDto
+@using System.Globalization
+@{
+    ViewData["Title"] = Model.Name;
+    var tr = new CultureInfo("tr-TR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="page-title mb-1">@Model.Name</h1>
+        <span class="cat-tag">@Model.CategoryName</span>
+    </div>
+    <a asp-action="Index" class="btn btn-outline-dark btn-sm">Ürünlere dön</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card admin-card overflow-hidden">
+            <div class="admin-detail-img">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Name" />
+                }
+                else
+                {
+                    <i class="bi bi-gear-wide-connected"></i>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card admin-card p-3 mb-3">
+            <div class="row g-3">
+                <div class="col-6 col-md-3">
+                    <div class="detail-label">Fiyat</div>
+                    <div class="fw-semibold">@Model.Price.ToString("C0", tr)</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="detail-label">Stok</div>
+                    <div class="fw-semibold @(Model.StockQuantity == 0 ? "text-danger" : "")">@Model.StockQuantity</div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="detail-label">Durum</div>
+                    <span class="badge @Model.ConditionClass">@Model.ConditionText</span>
+                </div>
+                <div class="col-6 col-md-3">
+                    <div class="detail-label">Ürün No</div>
+                    <div class="fw-semibold">#@Model.Id</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card admin-card p-3 mb-3">
+            <div class="detail-label">Puan</div>
+            @if (Model.ReviewCount > 0)
+            {
+                <div class="d-flex align-items-center gap-2">
+                    <partial name="_Stars" model="Model.AverageRating" />
+                    <span class="fw-semibold">@Model.AverageRating.ToString("0.0", tr) / 5</span>
+                    <span class="small text-muted">(@Model.ReviewCount yorum)</span>
+                    <a asp-controller="Reviews" asp-action="Index" asp-route-productId="@Model.Id"
+                       class="small ms-auto">Yorumları gör</a>
+                </div>
+            }
+            else
+            {
+                <div class="small text-muted">Bu ürüne henüz yorum yapılmamış.</div>
+            }
+        </div>
+
+        <div class="card admin-card p-3 mb-3">
+            <div class="detail-label">Açıklama</div>
+            <div class="small">@(string.IsNullOrWhiteSpace(Model.Description) ? "Açıklama yok." : Model.Description)</div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-accent btn-sm">Düzenle</a>
+            <a asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@Model.Id"
+               class="btn btn-outline-secondary btn-sm">Sitede gör</a>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="ms-auto"
+                  onsubmit="return confirm('Bu ürün silinsin mi?');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">Sil</button>
+            </form>
+        </div>
+    </div>
+</div>

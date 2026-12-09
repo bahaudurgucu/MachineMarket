@@ -2,37 +2,104 @@
 @using System.Globalization
 @{
     var tr = new CultureInfo("tr-TR");
+    var collapseId = $"order-detail-{Model.Id}";
+    var itemCount = Model.Items.Sum(i => i.Quantity);
+    var myReviews = ViewBag.MyReviews as Dictionary<int, ReviewDto> ?? new Dictionary<int, ReviewDto>();
+    bool delivered = Model.Status == "Delivered";
+    ViewData["ReturnTo"] = "orders";
 }
 
 <div class="card order-card mb-3">
-    <div class="order-head d-flex justify-content-between align-items-center">
-        <div>
+    <button type="button" class="order-toggle collapsed" data-bs-toggle="collapse"
+            data-bs-target="#@collapseId" aria-expanded="false" aria-controls="@collapseId">
+        <div class="text-start">
             <div class="fw-semibold">Sipariş #@Model.Id</div>
-            <div class="small text-muted">@Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr)</div>
+            <div class="small text-muted">
+                @Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr) · @itemCount ürün
+            </div>
         </div>
-        <span class="badge @Model.StatusClass">@Model.StatusText</span>
-    </div>
 
-    <div class="order-body">
-        @foreach (var item in Model.Items)
+        <div class="d-flex align-items-center gap-3 ms-auto">
+            <span class="badge @Model.StatusClass">@Model.StatusText</span>
+            <span class="fw-bold">@Model.TotalAmount.ToString("C0", tr)</span>
+            <span class="small text-muted">Detay <i class="bi bi-chevron-down order-chevron"></i></span>
+        </div>
+    </button>
+
+    <div class="collapse" id="@collapseId">
+        <div class="order-body border-top">
+            @foreach (var item in Model.Items)
+            {
+                var rateId = $"rate-{Model.Id}-{item.ProductId}";
+                var hasReview = myReviews.TryGetValue(item.ProductId, out var myReview);
+
+                <div class="py-1">
+                    <div class="d-flex justify-content-between small">
+                        <span>
+                            <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
+                               class="cart-name">@item.ProductName</a> × @item.Quantity
+                        </span>
+                        <span>@item.LineTotal.ToString("C0", tr)</span>
+                    </div>
+
+                    @if (delivered)
+                    {
+                        if (hasReview)
+                        {
+                            <div class="d-flex justify-content-between align-items-start mt-1">
+                                <div class="small">
+                                    <span class="text-muted">Puanın:</span>
+                                    <partial name="_Stars" model="(double)myReview!.Rating" />
+                                    @if (!string.IsNullOrWhiteSpace(myReview.Comment))
+                                    {
+                                        <div class="text-muted fst-italic">“@myReview.Comment”</div>
+                                    }
+                                </div>
+                                <partial name="_ReviewEditButton" model="myReview" />
+                            </div>
+                            <partial name="_ReviewEditForm" model="myReview" />
+                        }
+                        else
+                        {
+                            <form asp-controller="Products" asp-action="AddReview" asp-route-id="@item.ProductId" method="post"
+                                  class="rate-form">
+                                <input type="hidden" name="returnTo" value="orders" />
+
+                                <div class="fw-semibold small mb-1">Bu ürünü değerlendir</div>
+
+                                <div class="star-input mb-1">
+                                    @for (var i = 5; i >= 1; i--)
+                                    {
+                                        <input type="radio" name="rating" id="@rateId-@i" value="@i" required />
+                                        <label for="@rateId-@i" title="@i puan"><i class="bi bi-star-fill"></i></label>
+                                    }
+                                </div>
+
+                                <textarea name="comment" class="form-control form-control-sm mb-2" rows="2" maxlength="500"
+                                          placeholder="Yorumun (isteğe bağlı)"></textarea>
+                                <button type="submit" class="btn btn-accent btn-sm">Yorumu gönder</button>
+                            </form>
+                        }
+                    }
+                    else if (Model.Status != "Cancelled")
+                    {
+                        <div class="small text-muted mt-1">Teslim edildikten sonra puan verebilirsin.</div>
+                    }
+                </div>
+            }
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.ContactName) || !string.IsNullOrWhiteSpace(Model.ContactPhone))
         {
-            <div class="d-flex justify-content-between small py-1">
-                <span>
-                    <a asp-controller="Products" asp-action="Details" asp-route-id="@item.ProductId"
-                       class="cart-name">@item.ProductName</a> × @item.Quantity
-                </span>
-                <span>@item.LineTotal.ToString("C0", tr)</span>
+            <div class="order-body small border-top">
+                <div class="text-muted">Teslimat bilgileri</div>
+                <div>@Model.ContactName @Model.ContactPhone</div>
             </div>
         }
-    </div>
-    
-    @if (!string.IsNullOrWhiteSpace(Model.Note))
-    {
-        <div class="order-body small text-muted border-top">Not: @Model.Note</div>
-    }
 
-    <div class="order-foot d-flex justify-content-between fw-bold">
-        <span>Toplam</span>
-        <span>@Model.TotalAmount.ToString("C0", tr)</span>
+        @if (!string.IsNullOrWhiteSpace(Model.Note))
+        {
+            <div class="order-body small text-muted border-top">Not: @Model.Note</div>
+        }
     </div>
 </div>

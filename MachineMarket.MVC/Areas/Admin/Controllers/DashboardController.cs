@@ -19,6 +19,7 @@ public class DashboardController : AdminBaseController
         var productsResult = await _api.GetAsync<List<ProductDto>>("api/products");
         var categoriesResult = await _api.GetAsync<List<CategoryDto>>("api/categories");
         var ordersResult = await _api.GetAsync<List<OrderDto>>("api/orders/all");
+        var reviewsResult = await _api.GetAsync<List<ReviewDto>>("api/reviews");
 
         if (!productsResult.Success || !categoriesResult.Success || !ordersResult.Success)
             TempData["Error"] = productsResult.Error ?? categoriesResult.Error ?? ordersResult.Error;
@@ -26,6 +27,7 @@ public class DashboardController : AdminBaseController
         var products = productsResult.Data ?? new List<ProductDto>();
         var categories = categoriesResult.Data ?? new List<CategoryDto>();
         var orders = ordersResult.Data ?? new List<OrderDto>();
+        var reviews = reviewsResult.Data ?? new List<ReviewDto>();
 
         var model = new DashboardViewModel
         {
@@ -39,7 +41,8 @@ public class DashboardController : AdminBaseController
             LowStockProducts = products.Where(p => p.StockQuantity <= 2)
                                        .OrderBy(p => p.StockQuantity)
                                        .Take(5)
-                                       .ToList()
+                                       .ToList(),
+            RecentReviews = reviews.OrderByDescending(r => r.CreatedAt).Take(5).ToList()
         };
 
         return View(model);

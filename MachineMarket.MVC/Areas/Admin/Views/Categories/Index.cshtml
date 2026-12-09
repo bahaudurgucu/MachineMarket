@@ -1,6 +1,7 @@
 @model List<CategoryDto>
 @{
     ViewData["Title"] = "Kategoriler";
+    var productCounts = ViewBag.ProductCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
@@ -23,6 +24,7 @@
                     <th>#</th>
                     <th>Ad</th>
                     <th>Açıklama</th>
+                    <th>Ürünler</th>
                     <th class="text-end">İşlemler</th>
                 </tr>
             </thead>
@@ -33,6 +35,20 @@
                         <td class="text-muted">@c.Id</td>
                         <td class="fw-semibold">@c.Name</td>
                         <td class="text-muted">@c.Description</td>
+                        <td class="text-nowrap">
+                            @{
+                                var count = productCounts.TryGetValue(c.Id, out var n) ? n : 0;
+                            }
+                            @if (count == 0)
+                            {
+                                <span class="small fw-bold text-dark">Ürün yok</span>
+                            }
+                            else
+                            {
+                                <a asp-area="Admin" asp-controller="Products" asp-action="Index" asp-route-categoryId="@c.Id"
+                                   class="small text-dark text-decoration-none">@count ürün</a>
+                            }
+                        </td>
                         <td class="text-end">
                             <a asp-action="Edit" asp-route-id="@c.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                             <form asp-action="Delete" asp-route-id="@c.Id" method="post" class="d-inline"

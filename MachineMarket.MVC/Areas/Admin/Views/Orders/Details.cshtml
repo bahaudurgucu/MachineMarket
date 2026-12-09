@@ -1,0 +1,107 @@
+@model OrderDto
+@using System.Globalization
+@{
+    ViewData["Title"] = $"Sipariş #{Model.Id}";
+    var tr = new CultureInfo("tr-TR");
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="page-title mb-0">Sipariş #@Model.Id</h1>
+        <div class="small text-muted">@Model.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr)</div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <span class="badge @Model.StatusClass">@Model.StatusText</span>
+        <a asp-action="Index" class="btn btn-outline-dark btn-sm">Siparişlere dön</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="card admin-card overflow-hidden">
+            <div class="p-3 pb-2"><h6 class="mb-0">Ürünler</h6></div>
+            <table class="table align-middle admin-table mb-0">
+                <thead>
+                    <tr>
+                        <th>Ürün</th>
+                        <th class="text-end">Birim Fiyat</th>
+                        <th class="text-end">Adet</th>
+                        <th class="text-end">Tutar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Items)
+                    {
+                        <tr>
+                            <td>@item.ProductName</td>
+                            <td class="text-end text-nowrap">@item.UnitPrice.ToString("C0", tr)</td>
+                            <td class="text-end">@item.Quantity</td>
+                            <td class="text-end text-nowrap">@item.LineTotal.ToString("C0", tr)</td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">Toplam</td>
+                        <td class="text-end fw-bold text-nowrap">@Model.TotalAmount.ToString("C0", tr)</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card admin-card p-3 mb-3">
+            <h6 class="mb-2">Sipariş durumu</h6>
+            @if (Model.Status == "Cancelled")
+            {
+                <div class="small text-muted">Bu sipariş iptal edildi, durumu değiştirilemez.</div>
+            }
+            else
+            {
+                <form asp-action="UpdateStatus" method="post" id="status-form" class="d-flex gap-2">
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="returnToDetails" value="true" />
+                    <select name="status" id="status-select" class="form-select form-select-sm" data-current="@Model.Status">
+                        <option value="Pending" selected="@(Model.Status == "Pending")">Beklemede</option>
+                        <option value="Preparing" selected="@(Model.Status == "Preparing")">Hazırlanıyor</option>
+                        <option value="Shipped" selected="@(Model.Status == "Shipped")">Kargoda</option>
+                        <option value="Delivered" selected="@(Model.Status == "Delivered")">Teslim edildi</option>
+                        <option value="Cancelled">İptal et</option>
+                    </select>
+                    <button type="submit" class="btn btn-accent btn-sm">Güncelle</button>
+                </form>
+            }
+        </div>
+
+        <div class="card admin-card p-3 mb-3">
+            <h6 class="mb-3">Müşteri</h6>
+            <div class="detail-label">Hesap</div>
+            <div class="small mb-3">@(string.IsNullOrWhiteSpace(Model.CustomerName) ? "-" : Model.CustomerName)</div>
+
+            <div class="detail-label">Teslimat bilgileri</div>
+            <div class="small">@(string.IsNullOrWhiteSpace(Model.ContactName) ? "-" : Model.ContactName)</div>
+            <div class="small text-muted">@(string.IsNullOrWhiteSpace(Model.ContactPhone) ? "-" : Model.ContactPhone)</div>
+        </div>
+
+        <div class="card admin-card p-3">
+            <h6 class="mb-2">Sipariş notu</h6>
+            <div class="small text-muted">@(string.IsNullOrWhiteSpace(Model.Note) ? "Not yok." : Model.Note)</div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        var form = document.getElementById('status-form');
+        if (form) {
+            form.addEventListener('submit', function (e) {
+                var select = document.getElementById('status-select');
+                if (select.value === 'Cancelled' &&
+                    !confirm('Sipariş iptal edilsin mi? Ürünler stoğa geri eklenir.')) {
+                    e.preventDefault();
+                }
+            });
+        }
+    </script>
+}

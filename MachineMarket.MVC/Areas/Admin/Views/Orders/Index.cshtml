@@ -5,63 +5,62 @@
     var tr = new CultureInfo("tr-TR");
 }
 
-<div class="text-muted small mb-3">@Model.Count sipariş</div>
+@{
+    var currentStatus = ViewBag.Status as string;
+    var counts = ViewBag.Counts as Dictionary<string, int> ?? new Dictionary<string, int>();
+    var filters = new (string Key, string Text)[]
+    {
+        ("", "Tümü"),
+        ("Pending", "Beklemede"),
+        ("Preparing", "Hazırlanıyor"),
+        ("Shipped", "Kargoda"),
+        ("Delivered", "Teslim edildi"),
+        ("Cancelled", "İptal edildi")
+    };
+}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @foreach (var f in filters)
+    {
+        var isActive = (currentStatus ?? "") == f.Key;
+        var count = f.Key == "" ? (int)ViewBag.TotalCount : (counts.TryGetValue(f.Key, out var n) ? n : 0);
+        <a asp-action="Index" asp-route-status="@(f.Key == "" ? null : f.Key)"
+           class="status-filter @(isActive ? "active" : "")">@f.Text <span>@count</span></a>
+    }
+</div>
+
 
 <div class="card admin-card overflow-hidden">
     @if (!Model.Any())
     {
-        <div class="text-center text-muted py-5">Henüz sipariş yok.</div>
+        <div class="text-center text-muted py-5">
+            @(string.IsNullOrEmpty(currentStatus) ? "Henüz sipariş yok." : "Bu durumda sipariş yok.")
+        </div>
     }
     else
     {
-        <table class="table table-hover align-middle admin-table mb-0">
+        <table class="table align-middle admin-table mb-0">
             <thead>
                 <tr>
                     <th>No</th>
                     <th>Müşteri</th>
-                    <th>Sipariş Notu</th>
                     <th>Tarih</th>
-                    <th>Ürünler</th>
                     <th>Toplam</th>
                     <th>Durum</th>
+                    <th class="text-end"></th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var o in Model)
                 {
-                    <tr>
+                    <tr class="order-row">
                         <td class="fw-semibold">#@o.Id</td>
-                        <td>
-                            <div>@o.CustomerName</div>
-                            <div class="small text-muted">@o.ContactPhone</div>
-                        </td>
-                        <td class="small text-muted admin-note">@(string.IsNullOrWhiteSpace(o.Note) ? "-" : o.Note)</td>
+                        <td>@o.CustomerName</td>
                         <td class="text-muted text-nowrap">@o.OrderDate.ToLocalTime().ToString("dd.MM.yyyy HH:mm", tr)</td>
-                        <td class="small">
-                            @foreach (var item in o.Items)
-                            {
-                                <div>@item.ProductName <span class="text-muted">× @item.Quantity</span></div>
-                            }
-                        </td>
                         <td class="fw-semibold text-nowrap">@o.TotalAmount.ToString("C0", tr)</td>
-                        <td>
-                            @if (o.Status == "Cancelled")
-                            {
-                                <span class="badge @o.StatusClass">@o.StatusText</span>
-                            }
-                            else
-                            {
-                                <form asp-action="UpdateStatus" method="post">
-                                    <input type="hidden" name="id" value="@o.Id" />
-                                    <select name="status" class="form-select form-select-sm status-select" data-current="@o.Status">
-                                        <option value="Pending" selected="@(o.Status == "Pending")">Beklemede</option>
-                                        <option value="Preparing" selected="@(o.Status == "Preparing")">Hazırlanıyor</option>
-                                        <option value="Shipped" selected="@(o.Status == "Shipped")">Kargoda</option>
-                                        <option value="Delivered" selected="@(o.Status == "Delivered")">Teslim edildi</option>
-                                        <option value="Cancelled">İptal et</option>
-                                    </select>
-                                </form>
-                            }
+                        <td><span class="badge @o.StatusClass">@o.StatusText</span></td>
+                        <td class="text-end">
+                            <a asp-action="Details" asp-route-id="@o.Id" class="btn btn-outline-dark btn-sm">Detay</a>
                         </td>
                     </tr>
                 }
@@ -69,18 +68,3 @@
         </table>
     }
 </div>
-
-@section Scripts {
-    <script>
-        document.querySelectorAll('.status-select').forEach(function (select) {
-            select.addEventListener('change', function () {
-                if (select.value === 'Cancelled' &&
-                    !confirm('Sipariş iptal edilsin mi? Ürünler stoğa geri eklenir.')) {
-                    select.value = select.dataset.current;
-                    return;
-                }
-                select.form.submit();
-            });
-        });
-    </script>
-}
