@@ -15,7 +15,7 @@ Yönetici ürün, kategori, sipariş ve yorumları admin panelinden yönetir.
 
 Gereksinimler: .NET 10 SDK ve Docker.
 
-1. **Veritabanı:** `.env.example` dosyasını `.env` adıyla kopyala, sonra:
+1. **Veritabanı** (ayarlar `.env` dosyasında hazır):
    ```
    docker compose up -d
    ```
